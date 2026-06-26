@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  redis-cache:
+    image: redis:7-alpine
+    container_name: bff-redis-cache
+    ports:
+      - "6379:6379"
+
+  posts-service:
+    image: node:24-alpine
+    container_name: mock-posts-service
+    working_dir: /app
+    volumes:
+      - ./external-apis:/app
+    ports:
+      - "3001:3001"
+    command: npx json-server@0 posts.json -p 3001 -H 0.0.0.0 --middlewares ./random-delay.js
+
+  comments-service:
+    image: node:24-alpine
+    container_name: mock-comments-service
+    working_dir: /app
+    volumes:
+      - ./external-apis:/app
+    ports:
+      - "3002:3002"
+    command: npx json-server@0 comments.json -p 3002 -H 0.0.0.0 --delay 500
+
+  users-service:
+    image: node:24-alpine
+    container_name: mock-users-service
+    working_dir: /app
+    volumes:
+      - ./external-apis:/app
+    ports:
+      - "3003:3003"
+    command: npx json-server@0 users.json -p 3003 -H 0.0.0.0 --middlewares ./random-delay.js
+
+  bff:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bff-app
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - POSTS_API_URL=http://posts-service:3001
+      - COMMENTS_API_URL=http://comments-service:3002
+      - USERS_API_URL=http://users-service:3003
+      - REDIS_URL=redis://redis-cache:6379
+    depends_on:
+      - redis-cache
+      - posts-service
+      - comments-service
+      - users-service
