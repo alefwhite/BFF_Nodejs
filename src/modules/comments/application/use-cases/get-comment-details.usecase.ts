@@ -6,6 +6,7 @@ import type {
 	UsersGateway,
 } from "@/modules/comments/application/ports/outbound/users.gateway";
 import type { CacheGateway } from "@/shared/cache/cache.port";
+import { CACHE_KEYS, CACHE_TTL } from "@/shared/constants/cache.constants";
 import { NotFoundError } from "@/shared/errors/errors";
 import { logger } from "@/shared/logger/logger";
 
@@ -16,7 +17,7 @@ export function createGetCommentDetailsUseCase(
 ) {
 	return {
 		async execute(id: number): Promise<CommentResponseDto> {
-			const cacheKey = `comments:id:${id}`;
+			const cacheKey = CACHE_KEYS.COMMENT_DETAILS(id);
 
 			const cached = await cacheGateway.get<CommentResponseDto>(cacheKey);
 			if (cached) {
@@ -44,7 +45,7 @@ export function createGetCommentDetailsUseCase(
 
 				const mapped = CommentMapper.toDto(comment, author);
 
-				await cacheGateway.set(cacheKey, mapped, 60);
+				await cacheGateway.set(cacheKey, mapped, CACHE_TTL.DEFAULT);
 				return mapped;
 			} catch (err: unknown) {
 				const statusCode = (err as { statusCode?: number })?.statusCode;

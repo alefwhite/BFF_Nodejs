@@ -5,6 +5,7 @@ import type { PostsGateway } from "@/modules/posts/application/ports/outbound/po
 import type { UsersGateway } from "@/modules/posts/application/ports/outbound/users.gateway";
 import type { Post } from "@/modules/posts/domain/entities/post.entity";
 import type { CacheGateway } from "@/shared/cache/cache.port";
+import { CACHE_KEYS, CACHE_TTL } from "@/shared/constants/cache.constants";
 import { NotFoundError } from "@/shared/errors/errors";
 import { logger } from "@/shared/logger/logger";
 
@@ -16,7 +17,7 @@ export function createGetPostDetailsUseCase(
 ) {
 	return {
 		async execute(postId: number): Promise<PostResponseDto> {
-			const cacheKey = `posts:id:${postId}`;
+			const cacheKey = CACHE_KEYS.POST_DETAILS(postId);
 
 			const cached = await cacheGateway.get<PostResponseDto>(cacheKey);
 			if (cached) {
@@ -69,7 +70,7 @@ export function createGetPostDetailsUseCase(
 			const postAuthor = usersMap.get(post.authorId);
 
 			const result = PostMapper.toPostDto(post, postAuthor, mappedComments);
-			await cacheGateway.set(cacheKey, result, 60);
+			await cacheGateway.set(cacheKey, result, CACHE_TTL.DEFAULT);
 			return result;
 		},
 	};

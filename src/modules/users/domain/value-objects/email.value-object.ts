@@ -1,4 +1,9 @@
+import { z } from "zod";
+import { createZodValidator } from "@/shared/validation/zod-validator.adapter";
 import { InvalidEmailException } from "../exceptions/invalid-email.exception";
+
+const emailSchema = z.string().email();
+const emailValidator = createZodValidator(emailSchema);
 
 export class Email {
 	private readonly value: string;
@@ -8,11 +13,13 @@ export class Email {
 	}
 
 	public static create(value: string): Email {
-		// Simple didactic validation logic
-		if (!value?.includes("@") || value.length < 5) {
+		try {
+			const cleaned = value?.trim().toLowerCase();
+			const validated = emailValidator.validate(cleaned);
+			return new Email(validated);
+		} catch (_error) {
 			throw new InvalidEmailException(value);
 		}
-		return new Email(value.toLowerCase().trim());
 	}
 
 	public getValue(): string {

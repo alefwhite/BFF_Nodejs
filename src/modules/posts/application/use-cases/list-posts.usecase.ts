@@ -4,6 +4,7 @@ import type { CommentsGateway } from "@/modules/posts/application/ports/outbound
 import type { PostsGateway } from "@/modules/posts/application/ports/outbound/posts.gateway";
 import type { UsersGateway } from "@/modules/posts/application/ports/outbound/users.gateway";
 import type { CacheGateway } from "@/shared/cache/cache.port";
+import { CACHE_KEYS, CACHE_TTL } from "@/shared/constants/cache.constants";
 import { logger } from "@/shared/logger/logger";
 
 export function createListPostsUseCase(
@@ -14,7 +15,7 @@ export function createListPostsUseCase(
 ) {
 	return {
 		async execute(): Promise<PostResponseDto[]> {
-			const cacheKey = "posts:all";
+			const cacheKey = CACHE_KEYS.POSTS_LIST;
 
 			const cached = await cacheGateway.get<PostResponseDto[]>(cacheKey);
 			if (cached) {
@@ -66,7 +67,7 @@ export function createListPostsUseCase(
 				return PostMapper.toPostDto(post, postAuthor, mappedComments);
 			});
 
-			await cacheGateway.set(cacheKey, result, 60);
+			await cacheGateway.set(cacheKey, result, CACHE_TTL.DEFAULT);
 			return result;
 		},
 	};

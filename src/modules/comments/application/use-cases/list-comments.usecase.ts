@@ -6,6 +6,7 @@ import type {
 	UsersGateway,
 } from "@/modules/comments/application/ports/outbound/users.gateway";
 import type { CacheGateway } from "@/shared/cache/cache.port";
+import { CACHE_KEYS, CACHE_TTL } from "@/shared/constants/cache.constants";
 import { logger } from "@/shared/logger/logger";
 
 export function createListCommentsUseCase(
@@ -15,7 +16,9 @@ export function createListCommentsUseCase(
 ) {
 	return {
 		async execute(postId?: number): Promise<CommentResponseDto[]> {
-			const cacheKey = postId ? `comments:post:${postId}` : "comments:all";
+			const cacheKey = postId
+				? `comments:post:${postId}`
+				: CACHE_KEYS.COMMENTS_LIST;
 
 			const cached = await cacheGateway.get<CommentResponseDto[]>(cacheKey);
 			if (cached) {
@@ -41,7 +44,7 @@ export function createListCommentsUseCase(
 
 			const mapped = CommentMapper.toListDto(comments, users);
 
-			await cacheGateway.set(cacheKey, mapped, 60);
+			await cacheGateway.set(cacheKey, mapped, CACHE_TTL.DEFAULT);
 			return mapped;
 		},
 	};

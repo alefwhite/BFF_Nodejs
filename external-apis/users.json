@@ -2,43 +2,53 @@
 	"users": [
 		{
 			"id": 1,
-			"name": "Peter"
+			"name": "Peter",
+			"email": "peter@example.com"
 		},
 		{
 			"id": 2,
-			"name": "James"
+			"name": "James",
+			"email": "james@example.com"
 		},
 		{
 			"id": 3,
-			"name": "John"
+			"name": "John",
+			"email": "john@example.com"
 		},
 		{
 			"id": 4,
-			"name": "Andrew"
+			"name": "Andrew",
+			"email": "andrew@example.com"
 		},
 		{
 			"id": 5,
-			"name": "Nathanael"
+			"name": "Nathanael",
+			"email": "nathanael@example.com"
 		},
 		{
 			"id": 6,
-			"name": "Thaddeus"
+			"name": "Thaddeus",
+			"email": "thaddeus@example.com"
 		},
 		{
 			"id": 7,
-			"name": "Matthew"
+			"name": "Matthew",
+			"email": "matthew@example.com"
 		},
 		{
 			"id": 8,
-			"name": "Philip"
+			"name": "Philip",
+			"email": "philip@example.com"
 		},
 		{
 			"id": 9,
-			"name": "Simon"
+			"name": "Simon",
+			"email": "simon@example.com"
 		},
 		{
 			"id": 10,
-			"name": "Thomas"
+			"name": "Thomas",
+			"email": "thomas@example.com"
 		}
 	]
 }

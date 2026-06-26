@@ -2,17 +2,20 @@ import type { UserResponseDto } from "@/modules/users/application/dto/user-respo
 import { UserMapper } from "@/modules/users/application/mappers/user.mapper";
 import type { UsersGateway } from "@/modules/users/application/ports/outbound/users.gateway";
 import type { CacheGateway } from "@/shared/cache/cache.port";
+import { CACHE_KEYS, CACHE_TTL } from "@/shared/constants/cache.constants";
 import { logger } from "@/shared/logger/logger";
+import type { PaginatedResult } from "@/shared/types";
 
 export function createListUsersUseCase(
 	usersGateway: UsersGateway,
 	cacheGateway: CacheGateway,
 ) {
 	return {
-		async execute(): Promise<UserResponseDto[]> {
-			const cacheKey = "users:all";
+		async execute(): Promise<PaginatedResult<UserResponseDto>> {
+			const cacheKey = CACHE_KEYS.USERS_LIST;
 
-			const cached = await cacheGateway.get<UserResponseDto[]>(cacheKey);
+			const cached =
+				await cacheGateway.get<PaginatedResult<UserResponseDto>>(cacheKey);
 			if (cached) {
 				logger.info("Retrieved users list from cache");
 				return cached;
@@ -22,8 +25,13 @@ export function createListUsersUseCase(
 			const users = await usersGateway.listUsers();
 			const mapped = UserMapper.toListDto(users);
 
-			await cacheGateway.set(cacheKey, mapped, 60);
-			return mapped;
+			const result: PaginatedResult<UserResponseDto> = {
+				data: mapped,
+				total: mapped.length,
+			};
+
+			await cacheGateway.set(cacheKey, result, CACHE_TTL.DEFAULT);
+			return result;
 		},
 	};
 }

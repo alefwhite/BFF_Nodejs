@@ -13,8 +13,8 @@ describe("ListUsersUseCase", () => {
 	it("should successfully list users and map to DTO", async () => {
 		const mockUsersGateway: UsersGateway = {
 			listUsers: vi.fn().mockResolvedValue([
-				{ id: 1, name: "User 1" },
-				{ id: 2, name: "User 2" },
+				{ id: 1, name: "User 1", email: "user1@example.com" },
+				{ id: 2, name: "User 2", email: "user2@example.com" },
 			]),
 			getUser: vi.fn(),
 		};
@@ -22,10 +22,13 @@ describe("ListUsersUseCase", () => {
 		const useCase = createListUsersUseCase(mockUsersGateway, mockCacheGateway);
 		const result = await useCase.execute();
 
-		expect(result).toEqual([
-			{ id: 1, name: "User 1" },
-			{ id: 2, name: "User 2" },
-		]);
+		expect(result).toEqual({
+			data: [
+				{ id: 1, name: "User 1", email: "u***1@example.com" },
+				{ id: 2, name: "User 2", email: "u***2@example.com" },
+			],
+			total: 2,
+		});
 	});
 
 	it("should return cached users if present in cache", async () => {
@@ -35,7 +38,10 @@ describe("ListUsersUseCase", () => {
 		};
 
 		const cacheWithData: CacheGateway = {
-			get: vi.fn().mockResolvedValue([{ id: 3, name: "Cached User" }]),
+			get: vi.fn().mockResolvedValue({
+				data: [{ id: 3, name: "Cached User", email: "c***r@example.com" }],
+				total: 1,
+			}),
 			set: vi.fn(),
 			del: vi.fn(),
 		};
@@ -43,7 +49,10 @@ describe("ListUsersUseCase", () => {
 		const useCase = createListUsersUseCase(mockUsersGateway, cacheWithData);
 		const result = await useCase.execute();
 
-		expect(result).toEqual([{ id: 3, name: "Cached User" }]);
+		expect(result).toEqual({
+			data: [{ id: 3, name: "Cached User", email: "c***r@example.com" }],
+			total: 1,
+		});
 		expect(mockUsersGateway.listUsers).not.toHaveBeenCalled();
 	});
 });

@@ -2,6 +2,7 @@ import type { UserResponseDto } from "@/modules/users/application/dto/user-respo
 import { UserMapper } from "@/modules/users/application/mappers/user.mapper";
 import type { UsersGateway } from "@/modules/users/application/ports/outbound/users.gateway";
 import type { CacheGateway } from "@/shared/cache/cache.port";
+import { CACHE_KEYS, CACHE_TTL } from "@/shared/constants/cache.constants";
 import { NotFoundError } from "@/shared/errors/errors";
 import { logger } from "@/shared/logger/logger";
 
@@ -11,7 +12,7 @@ export function createGetUserDetailsUseCase(
 ) {
 	return {
 		async execute(id: number): Promise<UserResponseDto> {
-			const cacheKey = `users:id:${id}`;
+			const cacheKey = CACHE_KEYS.USER_DETAILS(id);
 
 			const cached = await cacheGateway.get<UserResponseDto>(cacheKey);
 			if (cached) {
@@ -24,7 +25,7 @@ export function createGetUserDetailsUseCase(
 				const user = await usersGateway.getUser(id);
 				const mapped = UserMapper.toDto(user);
 
-				await cacheGateway.set(cacheKey, mapped, 60);
+				await cacheGateway.set(cacheKey, mapped, CACHE_TTL.DEFAULT);
 				return mapped;
 			} catch (err: unknown) {
 				const statusCode = (err as { statusCode?: number })?.statusCode;
