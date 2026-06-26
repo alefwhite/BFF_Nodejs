@@ -6,7 +6,7 @@ WORKDIR /app
 # Install pnpm
 RUN npm install -g pnpm
 
-COPY package.json pnpm-lock.yaml tsconfig.json ./
+COPY package.json pnpm-lock.yaml tsconfig.json pnpm-workspace.yaml* ./
 RUN pnpm install --frozen-lockfile
 
 COPY src ./src
@@ -19,12 +19,10 @@ WORKDIR /app
 
 RUN npm install -g pnpm
 
-COPY package.json pnpm-lock.yaml tsconfig.json ./
+COPY package.json pnpm-lock.yaml tsconfig.json pnpm-workspace.yaml* ./
 RUN pnpm install --prod --frozen-lockfile
 
 COPY --from=builder /app/dist ./dist
-# We copy src/.env if it exists, or it can be mounted/supplied via compose
-COPY src/.env ./src/.env
 
 EXPOSE 8080
 

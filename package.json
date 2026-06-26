@@ -4,8 +4,9 @@
   "description": "",
   "type": "module",
   "scripts": {
+    "start": "node dist/server.js",
     "dev": "tsx --watch src/server.ts",
-    "build": "tsc",
+    "build": "tsc && tsc-alias",
     "test": "vitest run",
     "lint": "biome check --write ./src ./tests"
   },
@@ -33,16 +34,9 @@
     "@biomejs/biome": "^2.5.1",
     "@types/node": "^26.0.1",
     "@types/opossum": "^8.1.9",
+    "tsc-alias": "^1.8.17",
     "tsx": "^4.22.4",
     "typescript": "^6.0.3",
     "vitest": "^4.1.9"
-  },
-  "resolutions": {
-    "esbuild": ">=0.28.1"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
   }
 }
